@@ -1,0 +1,45 @@
+services:
+  app1:
+    build: ./app
+    container_name: backend-app1
+    environment:
+      - INSTANCE_NAME=app1
+      - PORT=5000
+    networks:
+      - lab_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  app2:
+    build: ./app
+    container_name: backend-app2
+    environment:
+      - INSTANCE_NAME=app2
+      - PORT=5000
+    networks:
+      - lab_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx-lb
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
+      - app2
+    networks:
+      - lab_net
+
+networks:
+  lab_net:
+    driver: bridge
